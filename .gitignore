@@ -1,0 +1,6 @@
+bin/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+secret-reader
