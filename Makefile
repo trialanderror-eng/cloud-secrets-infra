@@ -1,4 +1,4 @@
-.PHONY: up down demo build validate fmt
+.PHONY: up down demo build validate fmt security
 
 up:
 	docker compose up -d --build
@@ -17,3 +17,7 @@ validate:
 
 fmt:
 	terraform fmt -recursive terraform/
+
+security:
+	cd services/secret-reader && govulncheck ./...
+	trivy image secret-reader:scan

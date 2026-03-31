@@ -60,3 +60,33 @@ jobs:
 
       - name: Validate Docker Compose
         run: docker compose config --quiet
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SAST - tfsec (Terraform)
+        uses: aquasecurity/tfsec-action@v1
+        with:
+          working_directory: terraform/
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/secret-reader/go.mod
+
+      - name: SCA - govulncheck (Go service)
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          cd services/secret-reader && govulncheck ./...
+
+      - name: Build Docker image
+        run: docker build -t secret-reader:scan ./services/secret-reader
+
+      - name: Container scan - Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: secret-reader:scan
+          format: table
+          exit-code: 1
+          severity: CRITICAL,HIGH
